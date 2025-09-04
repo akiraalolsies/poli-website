@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fairy-Core Boutique ✿</title>
+  <meta name="description" content="A pastel, fairy-core mini shop demo with floating flowers, hover-grow items, and a working cart." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --pink:#ffcfe5; /* shell pink */
+      --pink-2:#ff9ac2; /* strawberry milk */
+      --purple:#e3d7ff; /* lilac */
+      --lav:#c7b9ff;
+      --sky:#d7f2ff; /* baby sky */
+      --blue:#9dd8ff; /* soft blue */
+      --mint:#eafff2;
+      --ink:#4b3f54;
+      --paper:#fff7fb;
+      --shadow: 0 10px 25px rgba(123, 80, 154, .15);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Poppins', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(135deg, var(--pink) 0%, var(--purple) 45%, var(--sky) 100%);
+      background-attachment: fixed;
+      overflow-x:hidden;
+    }
+
+    /* Floating background flowers */
+    .floaters{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden}
+    .floater{position:absolute; font-size:clamp(18px, 3vw, 36px); opacity:.35; filter: drop-shadow(0 2px 3px rgba(0,0,0,.08)); animation: drift var(--dur) linear infinite;}
+    @keyframes drift{0%{transform:translateY(110vh) rotate(0)}100%{transform:translateY(-15vh) rotate(360deg)}}
+
+    header{
+      position:sticky; top:0; z-index:10;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.35));
+      border-bottom: 1px dashed rgba(120, 84, 160, .25);
+    }
+    .container{max-width:1100px; margin:0 auto; padding:0 20px}
+
+    .topbar{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.2px}
+    .logo{width:40px; height:40px; border-radius:12px; display:grid; place-items:center; background:radial-gradient(circle at 30% 30%, #fff, var(--paper) 60%); box-shadow: var(--shadow)}
+    .brand h1{font-size:20px; margin:0; font-weight:700}
+    nav a{margin-left:16px; text-decoration:none; color:#6a4a82; font-weight:600}
+    nav a:hover{filter:brightness(1.1)}
+
+    .hero{position:relative; z-index:1; padding:64px 0 28px}
+    .hero-inner{display:grid; grid-template-columns:1.1fr .9fr; gap:30px; align-items:center}
+    .hero-card{background:linear-gradient(180deg, rgba(255,255,255,.75), rgba(255,255,255,.6)); padding:26px; border-radius:24px; box-shadow: var(--shadow); border:1px solid rgba(120,84,160,.18)}
+    .title{font-family:'Caveat', cursive; font-size: clamp(36px, 6vw, 64px); margin:0 0 8px}
+    .subtitle{margin:0 0 16px; opacity:.85}
+    .cta{display:inline-block; background:linear-gradient(90deg, var(--pink-2), var(--lav)); color:#553a6e; padding:12px 18px; border-radius:14px; font-weight:700; text-decoration:none; box-shadow:0 6px 16px rgba(255,154,194,.35); border:2px solid rgba(255,255,255,.6)}
+    .cta:hover{transform: translateY(-2px);}
+
+    .sticker-board{display:grid; grid-template-columns:repeat(2,1fr); gap:14px}
+    .sticker{border-radius:18px; padding:18px; background: radial-gradient(120% 140% at 10% 0%, #fff, rgba(255,255,255,.7)); border:1px dashed rgba(120,84,160,.25); box-shadow: var(--shadow); display:flex; align-items:center; gap:12px}
+    .sticker b{font-size:15px}
+    .emoji{font-size:28px}
+
+    .section{position:relative; z-index:1; padding:36px 0}
+    .section h2{font-family:'Caveat', cursive; font-size:42px; margin:0 0 8px}
+    .muted{opacity:.75}
+
+    /* Shop grid */
+    .grid{display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:18px}
+
+    .card{position:relative; background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.75)); border:1px solid rgba(120,84,160,.18); border-radius:22px; padding:14px; box-shadow: var(--shadow); transition: transform .22s ease, box-shadow .22s ease; transform-origin: center}
+    .card:hover{transform: translateY(-6px) scale(1.06) rotate(-.25deg); box-shadow: 0 16px 36px rgba(115, 75, 150, .22)}
+    .card .pic{height:160px; border-radius:16px; display:grid; place-items:center; background: linear-gradient(135deg, var(--paper), #fff, var(--mint)); position:relative; overflow:hidden}
+    .card .pic .big-emoji{font-size:64px; filter: drop-shadow(0 8px 8px rgba(0,0,0,.1))}
+
+    /* sparkles when hovering */
+    .card:hover .sparkles span{animation: pop .7s ease forwards}
+    .sparkles{position:absolute; inset:0; pointer-events:none}
+    .sparkles span{position:absolute; font-size:14px; opacity:0}
+    @keyframes pop{0%{transform:translateY(8px) scale(.5); opacity:0} 40%{opacity:1} 100%{transform:translateY(-14px) scale(1.2); opacity:0}}
+
+    .name{font-weight:700; margin:10px 0 6px}
+    .price{font-weight:700; color:#7b529d}
+    .buy{width:100%; margin-top:10px; padding:10px 12px; border-radius:12px; border:2px solid rgba(120,84,160,.15); background: linear-gradient(90deg, var(--pink), var(--purple)); font-weight:700; color:#4a2f62; cursor:pointer}
+    .buy:hover{filter:brightness(1.05)}
+
+    /* Floating cart button */
+    .cart-fab{position:fixed; right:20px; bottom:20px; z-index:30;}
+    .cart-btn{display:flex; align-items:center; gap:10px; background:linear-gradient(90deg, var(--lav), var(--pink-2)); color:#4a2f62; border:none; border-radius:18px; padding:12px 16px; box-shadow:0 10px 18px rgba(140, 90, 170, .25); font-weight:800; cursor:pointer}
+    .badge{display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; font-size:12px; color:white; background:#ff58a8; border-radius:999px}
+
+    /* Cart panel */
+    .overlay{position:fixed; inset:0; background:rgba(0,0,0,.25); backdrop-filter: blur(2px); opacity:0; pointer-events:none; transition:opacity .2s}
+    .overlay.show{opacity:1; pointer-events:auto}
+    .cart-panel{position:fixed; top:0; right:-420px; width:360px; max-width:85vw; height:100vh; background:linear-gradient(180deg, #fff, var(--paper)); box-shadow:-8px 0 30px rgba(0,0,0,.15); border-left:1px solid rgba(120,84,160,.2); z-index:40; transition:right .25s}
+    .cart-panel.show{right:0}
+    .cart-head{display:flex; align-items:center; justify-content:space-between; padding:18px; border-bottom:1px dashed rgba(120,84,160,.25)}
+    .cart-list{padding:8px 14px; height:calc(100% - 190px); overflow:auto}
+    .item{display:grid; grid-template-columns:48px 1fr auto; gap:10px; align-items:center; padding:10px 8px; border-bottom:1px solid rgba(240, 220, 255, .9)}
+    .thumb{width:48px; height:48px; display:grid; place-items:center; border-radius:10px; background:linear-gradient(135deg, var(--pink), var(--sky))}
+    .qty{display:flex; align-items:center; gap:8px}
+    .qty button{width:26px; height:26px; border-radius:8px; border:1px solid rgba(120,84,160,.3); background:linear-gradient(180deg,#fff,#f7f2ff); cursor:pointer}
+    .cart-foot{position:absolute; left:0; bottom:0; right:0; padding:14px 16px; border-top:1px dashed rgba(120,84,160,.25);}
+    .checkout{width:100%; padding:12px; border:none; border-radius:12px; background:linear-gradient(90deg, var(--pink-2), var(--lav)); font-weight:800; color:#4a2f62; cursor:pointer}
+
+    /* Sections below shop (optional) */
+    .note{background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.75)); box-shadow: var(--shadow); border:1px dashed rgba(120,84,160,.25); border-radius:20px; padding:16px}
+
+    footer{padding:30px 0; text-align:center; opacity:.8}
+
+    /* Responsive tweaks */
+    @media (max-width: 840px){
+      .hero-inner{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- background floaters -->
+  <div class="floaters" id="floaters"></div>
+
+  <header>
+    <div class="container topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">🧁</div>
+        <h1>Fairy‑Core Boutique</h1>
+      </div>
+      <nav>
+        <a href="#shop">Shop</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-card">
+          <h2 class="title">Pastel magic for cozy hearts ✨</h2>
+          <p class="subtitle">Hover an item to make it <b>grow</b>, add it to your cart, and check out the cutest demo shop inspired by flowers, vintage books, Sylvanian vibes, and Pinkie‑Pie energy.</p>
+          <a class="cta" href="#shop">Shop the cuties →</a>
+          <div class="sticker-board" style="margin-top:18px">
+            <div class="sticker"><div class="emoji">🌸</div><b>Floral & fairy‑core</b></div>
+            <div class="sticker"><div class="emoji">🧺</div><b>Sylvanian‑style cozy</b></div>
+            <div class="sticker"><div class="emoji">🧁</div><b>Baking & pastel treats</b></div>
+            <div class="sticker"><div class="emoji">📚</div><b>Vintage book nook</b></div>
+          </div>
+        </div>
+        <div class="sticker-board">
+          <div class="sticker"><div class="emoji">🕯️</div><b>Warm fairy lights</b></div>
+          <div class="sticker"><div class="emoji">🧸</div><b>Cloud‑soft plushies</b></div>
+          <div class="sticker"><div class="emoji">🎀</div><b>Ribbons & lace</b></div>
+          <div class="sticker"><div class="emoji">🌈</div><b>Pastel rainbow joy</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="shop" class="section">
+      <div class="container">
+        <h2>Shop</h2>
+        <p class="muted">Five example items (placeholders) you can rename, price, or swap images later.</p>
+        <div class="grid" id="grid">
+          <!-- product cards injected by JS below for easy editing -->
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <h2>About</h2>
+        <div class="note">
+          <p>Hi! This is a cute demo store built with pure HTML/CSS/JS (no frameworks) so you can push it straight to GitHub Pages. It includes hover‑grow effects, sparkles, and a working cart saved to your browser. Swap the names, prices, and emojis with your own images anytime.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container">
+        <h2>Contact</h2>
+        <div class="note">
+          <p>DM me via your favorite platform 💌 or add a form service later. For now this is a placeholder.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">Made with ✿ for pastel people • © You</div>
+  </footer>
+
+  <!-- floating cart button -->
+  <div class="cart-fab">
+    <button class="cart-btn" id="openCart" aria-label="Open cart">🛒 <span>Cart</span> <span class="badge" id="cartCount">0</span></button>
+  </div>
+
+  <!-- overlay & cart panel -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="cart-panel" id="cartPanel" aria-label="Shopping cart" aria-hidden="true">
+    <div class="cart-head">
+      <strong>Your Cart</strong>
+      <button id="closeCart" aria-label="Close cart" style="border:none;background:transparent;font-size:22px;cursor:pointer">✖</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="cart-foot">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px">
+        <strong>Total</strong>
+        <strong id="cartTotal">€0.00</strong>
+      </div>
+      <button class="checkout" id="checkout">Checkout</button>
+    </div>
+  </aside>
+
+  <script>
+    // --------- Floating flowers background ----------
+    const flowerEmojis = ['🌸','🌼','🌷','💮','🌺','🪻','🌻','✨'];
+    const floaters = document.getElementById('floaters');
+    for(let i=0;i<28;i++){
+      const s = document.createElement('span');
+      s.className='floater';
+      s.textContent = flowerEmojis[Math.floor(Math.random()*flowerEmojis.length)];
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.top = (Math.random()*100)+'vh';
+      s.style.setProperty('--dur', (18 + Math.random()*20) + 's');
+      floaters.appendChild(s);
+    }
+
+    // --------- Demo products (5 examples) ----------
+    const products = [
+      { id:'item1', name:'Strawberry Bunny Socks', price:14.00, emoji:'🧦🐰', color:'#fff5fb' },
+      { id:'item2', name:'Fairy Cottage Lamp', price:39.00, emoji:'🏡🕯️', color:'#fffdf0' },
+      { id:'item3', name:'Sylvanian Picnic Set', price:22.00, emoji:'🧺🐭', color:'#f3fff6' },
+      { id:'item4', name:'Pinkie Pie Cupcake Kit', price:12.00, emoji:'🧁🎀', color:'#fff5ff' },
+      { id:'item5', name:'Cloud Bunny Plush', price:28.00, emoji:'☁️🐰', color:'#f0fbff' },
+    ];
+
+    const grid = document.getElementById('grid');
+
+    function makeCard(p){
+      const card = document.createElement('div');
+      card.className='card';
+      card.innerHTML = `
+        <div class="pic" style="background: radial-gradient(120% 140% at 10% 0%, #fff, ${p.color});">
+          <div class="big-emoji" aria-hidden="true">${p.emoji}</div>
+          <div class="sparkles">
+            ${Array.from({length:10}).map(()=>`<span style="left:${Math.random()*100}% ; top:${Math.random()*100}%;">✨</span>`).join('')}
+          </div>
+        </div>
+        <div class="name">${p.name}</div>
+        <div class="price">€${p.price.toFixed(2)}</div>
+        <button class="buy" data-id="${p.id}">Add to cart</button>
+      `;
+      // hover tilt of emoji for extra cute
+      const pic = card.querySelector('.pic');
+      pic.addEventListener('mousemove', (e)=>{
+        const r = pic.getBoundingClientRect();
+        const dx = (e.clientX - (r.left + r.width/2)) / r.width;
+        const dy = (e.clientY - (r.top + r.height/2)) / r.height;
+        pic.querySelector('.big-emoji').style.transform = `translate(${dx*8}px, ${dy*8}px) rotate(${dx*6}deg)`;
+      });
+      pic.addEventListener('mouseleave', ()=>{
+        pic.querySelector('.big-emoji').style.transform = 'translate(0,0)';
+      });
+      return card;
+    }
+
+    products.forEach(p=> grid.appendChild(makeCard(p)));
+
+    // ---------- Cart logic (localStorage) ----------
+    const LS_KEY = 'fairy_cart_v1';
+    const openBtn = document.getElementById('openCart');
+    const closeBtn = document.getElementById('closeCart');
+    const overlay = document.getElementById('overlay');
+    const panel = document.getElementById('cartPanel');
+    const cartList = document.getElementById('cartList');
+    const cartTotal = document.getElementById('cartTotal');
+    const cartCount = document.getElementById('cartCount');
+
+    function loadCart(){
+      try{ return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }catch{ return {}; }
+    }
+    function saveCart(c){ localStorage.setItem(LS_KEY, JSON.stringify(c)); }
+
+    function addToCart(id){
+      const cart = loadCart();
+      cart[id] = (cart[id]||0) + 1;
+      saveCart(cart); renderCart();
+    }
+    function setQty(id, qty){
+      const cart = loadCart();
+      if(qty<=0){ delete cart[id]; } else { cart[id]=qty; }
+      saveCart(cart); renderCart();
+    }
+
+    function renderCart(){
+      const cart = loadCart();
+      cartList.innerHTML='';
+      let total=0, count=0;
+      Object.entries(cart).forEach(([id, qty])=>{
+        const p = products.find(x=>x.id===id);
+        if(!p) return;
+        total += p.price * qty; count += qty;
+        const row = document.createElement('div');
+        row.className='item';
+        row.innerHTML = `
+          <div class="thumb">${p.emoji}</div>
+          <div>
+            <div style="font-weight:700">${p.name}</div>
+            <div style="opacity:.7">€${p.price.toFixed(2)}</div>
+          </div>
+          <div class="qty">
+            <button aria-label="decrease">−</button>
+            <div>${qty}</div>
+            <button aria-label="increase">+</button>
+          </div>
+        `;
+        const [minusBtn, plusBtn] = row.querySelectorAll('button');
+        minusBtn.addEventListener('click', ()=> setQty(id, qty-1));
+        plusBtn.addEventListener('click', ()=> setQty(id, qty+1));
+        cartList.appendChild(row);
+      });
+      cartTotal.textContent = `€${total.toFixed(2)}`;
+      cartCount.textContent = count;
+    }
+
+    // Add to cart handlers
+    grid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.buy');
+      if(!btn) return;
+      addToCart(btn.dataset.id);
+      // cute bounce on click
+      btn.animate([{ transform:'scale(1)' },{ transform:'scale(1.08)' },{ transform:'scale(1)' }], { duration:260, easing:'ease-out' });
+    });
+
+    // open/close cart
+    function openCart(){ panel.classList.add('show'); overlay.classList.add('show'); panel.setAttribute('aria-hidden','false'); }
+    function closeCart(){ panel.classList.remove('show'); overlay.classList.remove('show'); panel.setAttribute('aria-hidden','true'); }
+    openBtn.addEventListener('click', openCart);
+    closeBtn.addEventListener('click', closeCart);
+    overlay.addEventListener('click', closeCart);
+
+    // checkout (demo)
+    document.getElementById('checkout').addEventListener('click', ()=>{
+      const items = loadCart();
+      const hasItems = Object.keys(items).length>0;
+      if(!hasItems){ alert('Your cart is empty!'); return; }
+      alert('Thank you! This is a demo checkout. Replace with your payment link later.');
+      localStorage.removeItem(LS_KEY);
+      renderCart(); closeCart();
+    });
+
+    // init
+    renderCart();
+  </script>
+</body>
+</html>
